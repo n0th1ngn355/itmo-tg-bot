@@ -16,6 +16,7 @@ TELEGRAM_BOT_TOKEN=123456:ABC...
 GEN_BACKEND=ollama   # ollama | openai
 GEN_MODEL=phi3:mini  # for ollama; or e.g. gpt-4o-mini for openai
 EMBED_MODEL=intfloat/multilingual-e5-base
+EMBED_DEVICE=cpu   # cpu | cuda; set to cpu to avoid CUDA mismatch
 ```
 4. If using Ollama (local LLM), install it and pull the model, e.g.:
 ```bash
@@ -46,3 +47,8 @@ python -m bot.main
 ## Notes
 - Answers are restricted to the given knowledge (RAG). If nothing relevant is found, the bot says so.
 - You can run a small local model (e.g., Phi-3 mini) even without GPU, but an NVIDIA GPU speeds it up.
+
+### CUDA note (Windows)
+- If you see a message like "GPU is not compatible with the current PyTorch installation":
+  - set `EMBED_DEVICE=cpu` in `.env` (embeddings on CPU), or
+  - reinstall PyTorch for your CUDA version: https://pytorch.org/get-started/locally/

@@ -2,6 +2,7 @@ import os
 import json
 from typing import List, Dict
 
+import os
 from sentence_transformers import SentenceTransformer
 from pypdf import PdfReader
 
@@ -69,8 +70,21 @@ def build_corpus(knowledge_dir: str = "knowledge") -> List[Dict]:
 	return records
 
 
+def _resolve_device() -> str:
+	# Prefer explicit env, otherwise auto-detect
+	device = os.getenv("EMBED_DEVICE", "").strip().lower()
+	if device in ("cpu", "cuda"):
+		return device
+	try:
+		import torch
+		return "cuda" if torch.cuda.is_available() else "cpu"
+	except Exception:
+		return "cpu"
+
+
 def embed_records(records: List[Dict], model_name: str = "intfloat/multilingual-e5-base"):
-	model = SentenceTransformer(model_name)
+	device = _resolve_device()
+	model = SentenceTransformer(model_name, device=device)
 	texts = [r["text"] for r in records]
 	emb = model.encode(texts, normalize_embeddings=True, convert_to_numpy=True)
 	return emb

@@ -3,6 +3,7 @@ import os
 from typing import List, Tuple
 
 import numpy as np
+import os
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -13,12 +14,24 @@ EMBEDDINGS_PATH = os.path.join(DATA_DIR, "embeddings.npy")
 META_PATH = os.path.join(DATA_DIR, "meta.json")
 
 
+
+def _resolve_device() -> str:
+	device = os.getenv("EMBED_DEVICE", "").strip().lower()
+	if device in ("cpu", "cuda"):
+		return device
+	try:
+		import torch
+		return "cuda" if torch.cuda.is_available() else "cpu"
+	except Exception:
+		return "cpu"
+
+
 class RAGEngine:
 	def __init__(self, embed_model_name: str = "intfloat/multilingual-e5-base", backend: str = "ollama", gen_model: str = "phi3:mini"):
 		self.embed_model_name = embed_model_name
 		self.backend = backend
 		self.gen_model = gen_model
-		self.embed_model = SentenceTransformer(embed_model_name)
+		self.embed_model = SentenceTransformer(embed_model_name, device=_resolve_device())
 		self.embeddings = None
 		self.meta = []
 
