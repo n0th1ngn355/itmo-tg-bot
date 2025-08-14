@@ -28,6 +28,28 @@ def build_main_keyboard():
 	return ReplyKeyboardMarkup(rows, resize_keyboard=True)
 
 
+def split_message(text: str, chunk_size: int = 3800) -> list[str]:
+	chunks: list[str] = []
+	s = text or ""
+	while s:
+		if len(s) <= chunk_size:
+			chunks.append(s)
+			break
+		cut = s.rfind("\n", 0, chunk_size)
+		if cut == -1:
+			cut = s.rfind(" ", 0, chunk_size)
+		if cut == -1:
+			cut = chunk_size
+		chunks.append(s[:cut])
+		s = s[cut:].lstrip()
+	return chunks
+
+
+async def reply_long(update: Update, text: str):
+	for part in split_message(text):
+		await update.message.reply_text(part)
+
+
 def load_dataset():
 	global dataset_cache
 	if os.path.exists(DATA_PATH):
@@ -114,7 +136,7 @@ async def do_recommend(update: Update, context: ContextTypes.DEFAULT_TYPE):
 		return
 	items = recommend(background, dataset_cache, program)
 	resp = "Рекомендации по элективам:\n- " + "\n- ".join(items)
-	await update.message.reply_text(resp)
+	await reply_long(update, resp)
 
 
 async def reply_qa(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -163,7 +185,7 @@ async def reply_qa(update: Update, context: ContextTypes.DEFAULT_TYPE):
 		state["waiting_background"] = False
 		user_state[uid] = state
 		resp = "Рекомендации по элективам:\n- " + "\n- ".join(items)
-		await update.message.reply_text(resp)
+		await reply_long(update, resp)
 		return
 
 	question = text
@@ -172,7 +194,7 @@ async def reply_qa(update: Update, context: ContextTypes.DEFAULT_TYPE):
 		await update.message.reply_text("Индекс не готов. Поместите файлы в папку knowledge и выполните /reindex.")
 		return
 	answer = rag_engine.answer(question)
-	await update.message.reply_text(answer)
+	await reply_long(update, answer)
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
