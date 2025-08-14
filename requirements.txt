@@ -1,0 +1,15 @@
+python-telegram-bot
+requests
+beautifulsoup4
+lxml
+scikit-learn
+numpy
+scipy
+regex
+python-dotenv
+torch
+sentence-transformers
+faiss-cpu
+pypdf
+ollama
+openai
